@@ -1,0 +1,688 @@
+{
+  "slug": "hubspot",
+  "appName": "HubSpot",
+  "provider": "HubSpot",
+  "category": "CRM",
+  "website": "https://www.hubspot.com",
+  "developerPortal": "https://developers.hubspot.com",
+  "oauthSupported": true,
+  "archetypes": ["capped", "review", "ai-policy"],
+  "headline": "Free to build. Capped at 25 installs until you're listed in the Marketplace.",
+  "summary": "You build a HubSpot app as a Projects-based app with the HubSpot CLI. Legacy public apps can't be created after June 2026, and legacy private apps can't be created after October 2026. An app for your own portal (static token) or for up to 10 allowlisted customer accounts (private OAuth distribution) works the same day. An app that any HubSpot customer can install must use marketplace distribution. It is capped at 25 installs until the App Marketplace listing is approved, and HubSpot grants no exceptions. To get listed you need 3 active installs from unaffiliated production accounts, public setup docs, live terms and privacy pages, and a review: the first response arrives within 10 business days. AI-connector apps must also use user-level permissions.",
+  "defaultUseCase": "crm-agent",
+  "useCases": [
+    {
+      "id": "own-portal",
+      "label": "Agent works in your own HubSpot portal (internal use)",
+      "scopes": [
+        "crm.objects.contacts.read",
+        "crm.objects.contacts.write",
+        "crm.objects.companies.read",
+        "crm.objects.deals.read",
+        "crm.objects.deals.write",
+        "crm.objects.owners.read"
+      ],
+      "tier": "Private distribution, static auth (1 account)",
+      "difficulty": 1,
+      "firstConnection": {
+        "handsOn": "30 min",
+        "wait": "none",
+        "waitDaysMin": 0,
+        "waitDaysMax": 0,
+        "cost": "$0"
+      },
+      "production": {
+        "handsOn": "0 (no review for single-account use)",
+        "wait": "none",
+        "waitDaysMin": 0,
+        "waitDaysMax": 0,
+        "cost": "$0"
+      },
+      "summary": "A static-token app installs in one standard account at a time and needs no review. Static auth apps can only define required scopes. This route only fits an agent that acts on your own company's CRM. It can't serve your customers."
+    },
+    {
+      "id": "crm-agent",
+      "label": "Read & update contacts, companies and deals in your customers' portals",
+      "scopes": [
+        "oauth",
+        "crm.objects.contacts.read",
+        "crm.objects.contacts.write",
+        "crm.objects.companies.read",
+        "crm.objects.deals.read",
+        "crm.objects.deals.write",
+        "crm.objects.owners.read"
+      ],
+      "tier": "Marketplace distribution, OAuth (25 installs unlisted, unlimited once listed)",
+      "difficulty": 3,
+      "firstConnection": {
+        "handsOn": "30–60 min",
+        "wait": "none",
+        "waitDaysMin": 0,
+        "waitDaysMax": 0,
+        "cost": "$0"
+      },
+      "production": {
+        "handsOn": "3–5 days (scope audit, setup docs, listing copy, legal pages)",
+        "wait": "2–13 weeks: time to reach 3 active installs, then initial review within 10 business days and up to 60 days of feedback rounds",
+        "waitDaysMin": 14,
+        "waitDaysMax": 90,
+        "cost": "$0"
+      },
+      "summary": "OAuth works for any HubSpot account right away, but an unlisted marketplace app is capped at 25 installs and shows an install warning. Going past 25 needs an approved App Marketplace listing. The slow part is getting 3 real customers active, not the review."
+    }
+  ],
+  "composio": {
+    "managedAuth": "yes",
+    "note": "Composio has a managed HubSpot OAuth app, so you can prototype without creating your own. Composio's docs say users see an unverified-app warning because the managed app is \"still awaiting HubSpot approval\", with \"no concrete ETA\". You also can't add scopes to the managed app. Create your own app as soon as real customers connect, or when you need scopes the managed app lacks. Your own app also shows a warning until it is listed, but it will carry your name and your verified domain."
+  },
+  "devLimits": [
+    {
+      "text": "A static-token (private, single-account) app can be installed in only 1 standard HubSpot account at a time.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: Manage apps in HubSpot",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+          "quote": "can only be installed in 1 standard HubSpot account at a time"
+        }
+      ]
+    },
+    {
+      "text": "A privately distributed OAuth app can be installed in up to 10 allowlisted accounts, not counting developer test accounts. HubSpot's changelog raises this to 100 customers for Solutions Partners.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: Manage apps in HubSpot",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+          "quote": "can be installed in up to 10 allowlisted accounts (not including developer test accounts)."
+        },
+        {
+          "title": "HubSpot changelog: New marketplace distribution app install limits",
+          "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"
+        }
+      ]
+    },
+    {
+      "text": "An unlisted marketplace-distribution OAuth app can be installed in up to 25 accounts, not counting developer test accounts. It is unlimited once listed. HubSpot enforces this from September 22, 2025 for apps created on, or migrated to, the new developer platform.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot changelog: New marketplace distribution app install limits",
+          "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+          "quote": "capped at 25 installs until they receive approval for the Marketplace listing"
+        },
+        {
+          "title": "HubSpot: Manage apps in HubSpot",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+          "quote": "can be installed in up to 25 accounts (not including developer test accounts)."
+        }
+      ],
+      "note": "Platform 2025.2 launched September 3, 2025. The cap was announced and enforced on September 22, 2025."
+    },
+    {
+      "text": "Until the app is listed, installers see a warning banner. Without a verified domain the banner says the app hasn't been verified, and the user must tick a box to authorize the unverified app.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: Manage apps in HubSpot",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+          "quote": "When an app doesn't have a verified domain, a banner will appear that indicates the app hasn't been verified."
+        },
+        {
+          "title": "HubSpot: Create an app",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "create",
+      "kind": "create",
+      "title": "Create a Projects-based app with the HubSpot CLI",
+      "duration": "20–30 min hands-on",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "Sign in to (or create) a HubSpot developer account and a developer test account",
+          "who": "you",
+          "detail": "Create the test account from Development → Test accounts → Create developer test account. Installs in test accounts don't count toward the 10- or 25-install caps.",
+          "link": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: Create an app",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+            }
+          ]
+        },
+        {
+          "text": "Install the HubSpot CLI and authenticate it: `npm install -g @hubspot/cli@latest`, then `hs account auth`",
+          "who": "agent",
+          "detail": "You paste the personal access key that `hs account auth` asks for. The agent does the rest.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: Create an app",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+            }
+          ]
+        },
+        {
+          "text": "Run `hs project create`, choose App, then pick distribution and auth: Marketplace + OAuth for customers' portals, or private + static token for your own portal only",
+          "who": "agent",
+          "detail": "Pick marketplace distribution now if you will ever need more than 10 customer accounts. HubSpot's config docs don't describe switching distribution later. Set `platformVersion` to `2026.09` in `hsproject.json`, because 2025.2 projects must migrate by March 2027.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: Create an app",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+            },
+            {
+              "title": "HubSpot changelog: Fall 2026 Spotlight (platform 2026.09)",
+              "url": "https://developers.hubspot.com/changelog/fall-2026-spotlight"
+            },
+            {
+              "title": "HubSpot changelog: Legacy APIs and legacy apps, what's going unsupported and when",
+              "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+              "quote": "need to migrate to the current version (2026.09) by March 2027"
+            }
+          ]
+        },
+        {
+          "text": "Set scopes in `app-hsmeta.json`: list what the agent always needs in `auth.requiredScopes`, and put tier-dependent extras in `optionalScopes` or `conditionallyRequiredScopes`",
+          "who": "agent",
+          "detail": "The `oauth` scope is added to every app by default. Request only scopes you actually call, because the listing review rejects unused scopes. If your product mainly connects HubSpot to an LLM, set `isUserLevel: true` (platform 2026.09). The app then acts with each installing user's own CRM permissions, which the Marketplace requires for AI connectors.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App configuration",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration"
+            },
+            {
+              "title": "HubSpot: Scopes",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes",
+              "quote": "This scope is added by default to all apps."
+            },
+            {
+              "title": "HubSpot changelog: Fall 2026 Spotlight (platform 2026.09)",
+              "url": "https://developers.hubspot.com/changelog/fall-2026-spotlight"
+            }
+          ]
+        },
+        {
+          "text": "Add Composio's callback to `auth.redirectUrls`, copying the exact URL shown on your Composio auth-config screen",
+          "who": "agent",
+          "detail": "Composio's docs show two URLs. The HubSpot toolkit page says to register `https://backend.composio.dev/api/v1/auth-apps/add`. The white-labeling guide recommends `https://backend.composio.dev/api/v3/toolkits/auth/callback` and calls the v1 URL a supported legacy callback. Whichever you use must match the `oauth_redirect_uri` in your Composio auth config character for character. If in doubt, register both.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Composio: HubSpot toolkit",
+              "url": "https://docs.composio.dev/toolkits/hubspot"
+            },
+            {
+              "title": "Composio: White-labeling authentication",
+              "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication",
+              "quote": "Register `https://backend.composio.dev/api/v3/toolkits/auth/callback` as the provider's authorized redirect URI."
+            }
+          ]
+        },
+        {
+          "text": "Run `hs project upload`, then `hs project open` → your app → Auth tab, and copy the Client ID and Client secret",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: Create an app",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+            }
+          ]
+        },
+        {
+          "text": "Create a custom Composio auth config for HubSpot with your Client ID, Client secret, and exactly the same required and optional scopes",
+          "who": "agent",
+          "detail": "Composio's default HubSpot config requests a broad CRM scope set plus optional marketing scopes. Every requested scope must be enabled in your HubSpot app, or authorization fails.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Composio: HubSpot toolkit",
+              "url": "https://docs.composio.dev/toolkits/hubspot"
+            }
+          ]
+        }
+      ],
+      "exit": "The project builds successfully in HubSpot, and the Composio auth config holds your own Client ID with a matching redirect URL and scopes."
+    },
+    {
+      "id": "test",
+      "kind": "test",
+      "title": "Install in a test account and run a tool call",
+      "duration": "15 min hands-on",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "Install the app in your developer test account (Distribution tab → Add test install(s) → Install), or through a Composio connect link",
+          "who": "you",
+          "detail": "Tick the box to authorize the unverified app, then click Connect app. This is expected before listing.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: Create an app",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app"
+            }
+          ]
+        },
+        {
+          "text": "Run a read and a write tool call (e.g. list contacts, then update a deal) through Composio to confirm the scopes work",
+          "who": "agent",
+          "evidence": "inferred"
+        },
+        {
+          "text": "Verify your domain (TXT record) in the developer account so the install screen shows your domain",
+          "who": "you",
+          "detail": "There is one verified domain per developer account, shared by all its apps, and verification usually completes within an hour. Even with a verified domain, unlisted apps still show a banner saying HubSpot hasn't reviewed or approved them.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: Manage apps in HubSpot",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+              "quote": "You can only have one verified domain per developer account."
+            }
+          ]
+        }
+      ],
+      "exit": "A test install succeeds and the agent can read and write CRM records through Composio."
+    },
+    {
+      "id": "prepare",
+      "kind": "prepare",
+      "title": "Prepare the Marketplace listing",
+      "duration": "3–5 days hands-on, plus weeks to reach 3 active installs",
+      "appliesTo": ["crm-agent"],
+      "steps": [
+        {
+          "text": "Audit scopes against the code paths the agent actually calls. Remove unused scopes and mark tier-dependent ones optional or conditionally required.",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+              "quote": "Your app must use all of the scopes that it requests during installation."
+            }
+          ]
+        },
+        {
+          "text": "Draft public setup documentation specific to the HubSpot integration, plus the listing copy, pricing that matches your website, and support contact details",
+          "who": "agent",
+          "detail": "Free pricing plans may only be used for free-forever or freemium models. Don't combine HubSpot's name with your app name or logo.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"
+            }
+          ]
+        },
+        {
+          "text": "Publish live Terms of Service and Privacy Policy URLs. An agent can draft them; you approve and host them.",
+          "who": "both",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+              "quote": "URLs for your app’s Terms of Service and Privacy Policy must be live and up-to-date."
+            }
+          ]
+        },
+        {
+          "text": "If the app is an AI connector (it mainly connects HubSpot to generative AI tools), make it user-level, or build it on HubSpot's MCP Server",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"
+            }
+          ]
+        },
+        {
+          "text": "Get at least 3 active installs from unaffiliated HubSpot production accounts with successful API activity in the last 30 days",
+          "who": "you",
+          "detail": "Test accounts and your own portals don't count. Use your 25 unlisted installs for design partners.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+              "quote": "your app must have at least three active, unique installs."
+            }
+          ]
+        }
+      ],
+      "exit": "3 or more active, unaffiliated installs, every requested scope in use, and live setup docs, terms, privacy policy and support contact."
+    },
+    {
+      "id": "review",
+      "kind": "review",
+      "title": "Submit the listing and work through review",
+      "duration": "10 business days to first response; up to 60 days of feedback rounds",
+      "appliesTo": ["crm-agent"],
+      "steps": [
+        {
+          "text": "Fill in every listing field and submit. Submit only one app at a time.",
+          "who": "both",
+          "detail": "Any other app you submit while one is in review is rejected automatically. An incomplete or inaccurate listing is set to Draft mode.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+              "quote": "you can only submit one app at a time for approval."
+            }
+          ]
+        },
+        {
+          "text": "Wait for the Ecosystem Quality team's initial review, then fix and resubmit",
+          "who": "you",
+          "detail": "The initial review takes up to 10 business days. Once feedback is shared, the whole process should take no more than 60 days. A HubSpot community manager said resubmissions after acting on feedback are prioritized.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot: App Marketplace listing requirements",
+              "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+              "quote": "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days."
+            },
+            {
+              "title": "HubSpot Community: New Marketplace Distribution App Install Limits",
+              "url": "https://community.hubspot.com/t/new-marketplace-distribution-app-install-limits/139886"
+            }
+          ]
+        },
+        {
+          "text": "Draft answers to reviewer feedback (scope justifications, documentation fixes)",
+          "who": "agent",
+          "evidence": "inferred"
+        }
+      ],
+      "exit": "The listing is approved and published in the HubSpot App Marketplace."
+    },
+    {
+      "id": "production",
+      "kind": "production",
+      "title": "Listed: unlimited installs",
+      "duration": "ongoing",
+      "appliesTo": ["crm-agent"],
+      "steps": [
+        {
+          "text": "Confirm the 25-install cap is gone. HubSpot removes it automatically when the listing is approved.",
+          "who": "you",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot changelog: New marketplace distribution app install limits",
+              "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"
+            }
+          ]
+        },
+        {
+          "text": "Keep the project on a supported platform version. 2025.2 must move to 2026.09 by March 2027, and legacy (pre-Projects) apps risk delisting after September 2027.",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "HubSpot changelog: Legacy APIs and legacy apps, what's going unsupported and when",
+              "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+              "quote": "your app is eligible for delisting"
+            }
+          ]
+        }
+      ],
+      "exit": "Any HubSpot customer can install from the Marketplace with no cap and no unverified banner."
+    }
+  ],
+  "requirements": [
+    {
+      "label": "HubSpot developer account plus a developer test account",
+      "who": "you",
+      "appliesTo": []
+    },
+    {
+      "label": "HubSpot CLI and a Projects-based app (legacy app creation is disabled)",
+      "who": "agent",
+      "appliesTo": [],
+      "detail": "Legacy public app creation was disabled on May 26, 2026 for new accounts and June 23, 2026 for existing accounts. Legacy private app creation was disabled on September 28 and October 26, 2026."
+    },
+    {
+      "label": "At least 3 active installs from unaffiliated production accounts (last 30 days)",
+      "who": "you",
+      "appliesTo": ["crm-agent"]
+    },
+    {
+      "label": "Public setup documentation, live Terms of Service and Privacy Policy, at least one support contact",
+      "who": "both",
+      "appliesTo": ["crm-agent"]
+    },
+    {
+      "label": "OAuth as the sole authorization method; every requested scope used",
+      "who": "agent",
+      "appliesTo": ["crm-agent"]
+    },
+    {
+      "label": "User-level permissions (`isUserLevel: true`) or HubSpot's MCP Server, if the app is an AI connector",
+      "who": "agent",
+      "appliesTo": ["crm-agent"]
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "HubSpot grants no manual exceptions or temporary increases to the 25-install cap, even during migrations or onboarding surges. Developers in the community thread report customers hitting an install-limit error in production.",
+      "evidence": "community",
+      "sources": [
+        {
+          "title": "HubSpot Community: New Marketplace Distribution App Install Limits",
+          "url": "https://community.hubspot.com/t/new-marketplace-distribution-app-install-limits/139886"
+        }
+      ],
+      "note": "Statements from a HubSpot community manager, April–May 2026."
+    },
+    {
+      "text": "Migrating a legacy public app with more than 25 installs to the new platform applies the 25-install cap automatically. Get listed before you migrate.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot changelog: New marketplace distribution app install limits",
+          "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"
+        }
+      ]
+    },
+    {
+      "text": "Legacy apps can no longer be created. Public app creation was disabled on May 26, 2026 (new accounts) and June 23, 2026 (existing accounts), and private app creation on September 28, 2026 (new) and October 26, 2026 (existing). Tutorials that say 'Apps → Create app' in the developer UI, or 'Settings → Integrations → Private apps', are out of date.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot changelog: Legacy public app creation sunset",
+          "url": "https://developers.hubspot.com/changelog/legacy-public-app-creation-sunset",
+          "quote": "Legacy public app creation is disabled as of June 23, 2026."
+        },
+        {
+          "title": "HubSpot changelog: Legacy APIs and legacy apps, what's going unsupported and when",
+          "url": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when"
+        }
+      ],
+      "note": "Composio's HubSpot toolkit page still describes creating the app 'from the Apps section'. Use the CLI flow instead."
+    },
+    {
+      "text": "AI connectors (apps that primarily connect HubSpot to external generative-AI tools) must require user-level permissions or be built with HubSpot's MCP Server to be listed. An agent product built on Composio very likely falls in this category.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: App Marketplace listing requirements",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"
+        }
+      ],
+      "note": "Whether a given multi-tool agent counts as an 'AI connector' is our inference. See open questions."
+    },
+    {
+      "text": "Static-auth apps can only define required scopes, and installing one in a different account means uninstalling it from the first.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: App configuration",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration",
+          "quote": "Apps configured with static auth can only define required scopes."
+        }
+      ]
+    },
+    {
+      "text": "The `tickets` scope is legacy. Use granular scopes such as `crm.objects.tickets.read` instead.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: Scopes",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes"
+        }
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "A new customer sees \"the installation limit has been reached\" when installing your app",
+      "cause": "Your marketplace-distribution app is unlisted and already has 25 installs (or it was migrated from a legacy app with more than 25).",
+      "fix": "Uninstall stale or test installs from production accounts to free slots. Finish and submit the Marketplace listing, which removes the cap automatically once approved. For a few named enterprise customers, a separate private-distribution app allows 10 allowlisted accounts.",
+      "escalation": "HubSpot developer support. Staff state that no exceptions are granted.",
+      "evidence": "community",
+      "sources": [
+        {
+          "title": "HubSpot Community: New Marketplace Distribution App Install Limits",
+          "url": "https://community.hubspot.com/t/new-marketplace-distribution-app-install-limits/139886"
+        },
+        {
+          "title": "HubSpot changelog: New marketplace distribution app install limits",
+          "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits"
+        }
+      ]
+    },
+    {
+      "symptom": "OAuth install fails with a scope error after the user clicks Connect",
+      "cause": "The Composio auth config requests a scope that isn't in your app's `requiredScopes` or `optionalScopes`. Composio's defaults include marketing scopes your app may not declare.",
+      "fix": "Make the scopes in the Composio auth config exactly match `app-hsmeta.json`, run `hs project upload`, and retry.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Composio: HubSpot toolkit",
+          "url": "https://docs.composio.dev/toolkits/hubspot"
+        },
+        {
+          "title": "HubSpot: App configuration",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration"
+        }
+      ]
+    },
+    {
+      "symptom": "HubSpot rejects the authorize request with a redirect URL mismatch",
+      "cause": "The `redirect_uri` Composio sends (v1 `/api/v1/auth-apps/add` or v3 `/api/v3/toolkits/auth/callback`) isn't listed in `auth.redirectUrls`.",
+      "fix": "Copy the exact callback URL from your Composio auth-config screen into `redirectUrls` (or add both Composio URLs), then run `hs project upload`.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Composio: HubSpot toolkit",
+          "url": "https://docs.composio.dev/toolkits/hubspot"
+        },
+        {
+          "title": "Composio: White-labeling authentication",
+          "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication"
+        }
+      ]
+    },
+    {
+      "symptom": "Users see a \"Connecting an unverified app\" warning and abandon the install",
+      "cause": "The app isn't listed: either it's Composio's managed app (still awaiting HubSpot approval) or your own app has no verified domain.",
+      "fix": "Switch to your own app, verify your domain so the warning names you, and pursue the Marketplace listing. Only listed apps show no banner.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Composio: HubSpot toolkit",
+          "url": "https://docs.composio.dev/toolkits/hubspot"
+        },
+        {
+          "title": "HubSpot: Manage apps in HubSpot",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot"
+        }
+      ]
+    },
+    {
+      "symptom": "The listing can't be submitted, or is bounced back, for insufficient installs",
+      "cause": "Fewer than 3 active installs from unaffiliated production accounts with successful activity in the last 30 days. Test accounts and your own portals don't count.",
+      "fix": "Get design-partner customers to install the unlisted app and use it (OAuth API calls or webhook activity) for a few weeks before submitting.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "HubSpot: App Marketplace listing requirements",
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"
+        }
+      ]
+    }
+  ],
+  "agentCan": [
+    "Install the HubSpot CLI, run `hs project create` and scaffold `app-hsmeta.json` with distribution, auth type, scopes and redirect URLs",
+    "Set `platformVersion` to 2026.09 and `isUserLevel: true` for AI-connector use",
+    "Add the exact Composio callback URL and create a matching Composio auth config through the API",
+    "Audit requested scopes against the code and remove unused ones before review",
+    "Draft public setup documentation, listing copy, pricing text, Terms of Service and Privacy Policy",
+    "Fill in listing fields and draft responses to reviewer feedback"
+  ],
+  "youMust": [
+    "Create the HubSpot developer account and paste the CLI personal access key",
+    "Install and authorize the app in test and production accounts (tick the unverified-app box)",
+    "Add the DNS TXT record to verify your domain",
+    "Recruit at least 3 unaffiliated customers who actively use the app",
+    "Approve and host the legal pages, submit the listing and wait for review"
+  ],
+  "openQuestions": [
+    {
+      "question": "Does a general-purpose AI agent that uses HubSpot as one of many tools count as an 'AI connector' that must be user-level (or built on HubSpot's MCP Server) to be listed?",
+      "why": "The listing requirements define an AI connector as an app that 'primarily' connects HubSpot to generative AI tools, but give no examples for multi-tool agents.",
+      "askWho": "HubSpot developer support / Ecosystem Quality team (via the developer account support form)",
+      "emailTemplate": "Hi HubSpot Ecosystem Quality team,\n\nWe're building [App name], an AI agent that reads and updates HubSpot contacts, companies and deals on behalf of the installing user, alongside other tools such as email and calendar. Before we submit our Marketplace listing: would this be classified as an 'AI connector' that must use user-level permissions (isUserLevel: true) or HubSpot's MCP Server? If it's user-level, are there any scope restrictions we should plan for?\n\nApp ID: [id]\nThanks,\n[Name]"
+    },
+    {
+      "question": "Does a verified domain change the install warning for unlisted marketplace-distribution apps on the new platform from 'unverified' to 'not reviewed', and does that help conversion?",
+      "why": "HubSpot's docs describe two banner levels, but community reports conflict on what unlisted apps with a verified domain actually show.",
+      "askWho": "HubSpot developer community forum or developer support",
+      "emailTemplate": "Hi,\n\nOur Projects-based app (platform 2026.09, marketplace distribution, not yet listed) has a verified domain. What exact banner should installers see before listing: the 'unverified app' warning or the 'not reviewed or approved by HubSpot' banner? Is there any way to reduce the warning for our pre-listing design partners?\n\nApp ID: [id]\nThanks,\n[Name]"
+    }
+  ],
+  "lastChecked": "2026-12-05",
+  "verification": {
+    "origin": "verified",
+    "checkedBy": "Clearance research agents + manual review",
+    "claimsChecked": 19,
+    "claimsSupported": 17,
+    "claimsDowngraded": 2,
+    "tested": [],
+    "corrections": [
+      {
+        "before": "Marketplace review: initial review within 10 business days and up to 60 days in total.",
+        "after": "Initial review within 10 business days. The review-and-feedback process should then take no more than 60 days from the time feedback is shared, so the clock starts at first feedback, not at submission.",
+        "why": "The wording on HubSpot's App Marketplace listing requirements page: 'no more than 60 days from the time feedback is shared'."
+      },
+      {
+        "before": "The current target is Developer Platform 2025.2+.",
+        "after": "Projects 2026.09 is the current version (GA September 15, 2026). Apps on 2025.2 or older must migrate to 2026.09 by March 2027, and 2026.09 adds user-level apps (`isUserLevel: true`).",
+        "why": "HubSpot Fall 2026 Spotlight changelog and the 'Legacy APIs and legacy apps' changelog (September 15, 2026)."
+      },
+      {
+        "before": "Create your own HubSpot app from the Apps section of a developer account (Composio HubSpot toolkit steps relayed in the landscape research).",
+        "after": "Legacy public app creation was disabled on May 26, 2026 (new accounts) and June 23, 2026 (existing accounts), and legacy private app creation on September 28 and October 26, 2026. New apps must be Projects-based apps created with `hs project create`.",
+        "why": "HubSpot changelogs: 'Legacy public app creation sunset' (April 23, 2026) and 'Legacy APIs and legacy apps, what's going unsupported and when'."
+      },
+      {
+        "before": "The 'unverified app' warning is a problem specific to Composio's managed HubSpot app.",
+        "after": "Every app without a verified domain shows the unverified banner, including your own. With a verified domain, unlisted apps still show a 'not reviewed or approved' banner. Only listed apps show none.",
+        "why": "HubSpot 'Manage apps in HubSpot' doc and the legacy public-apps overview on install banners."
+      }
+    ]
+  }
+}

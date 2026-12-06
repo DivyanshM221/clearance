@@ -1,0 +1,631 @@
+{
+  "slug": "spotify",
+  "appName": "Spotify",
+  "provider": "Spotify",
+  "category": "Music",
+  "website": "https://www.spotify.com",
+  "developerPortal": "https://developer.spotify.com/dashboard",
+  "oauthSupported": true,
+  "archetypes": ["capped", "business", "ai-policy"],
+  "headline": "Fifteen minutes to a working demo. Production is closed unless you have 250k monthly users.",
+  "summary": "Creating a Spotify app takes minutes, but since February 2026 Development Mode requires the app owner to have Spotify Premium. It allows 5 manually allowlisted users per Client ID, gives new apps a reduced endpoint set, and is meant for non-commercial personal projects. Extended Quota Mode (production) has been open only to registered organizations with at least 250k monthly active users since May 15, 2025, and review takes up to six weeks after a separate partner application, so it is effectively closed to small developers. Spotify's Developer Terms also forbid training AI models on Spotify content or otherwise ingesting it into them, and forbid voice assistants that control Spotify. Check that your agent design is allowed before you build. Composio has no managed Spotify app, so you must bring your own.",
+  "defaultUseCase": "manage-playlists",
+  "useCases": [
+    {
+      "id": "manage-playlists",
+      "label": "Read listening history and build or edit playlists",
+      "scopes": [
+        "playlist-read-private",
+        "playlist-read-collaborative",
+        "playlist-modify-private",
+        "playlist-modify-public",
+        "user-library-read",
+        "user-library-modify",
+        "user-top-read",
+        "user-read-recently-played"
+      ],
+      "tier": "Development Mode (5 allowlisted users) → Extended Quota Mode (organizations with 250k+ MAU)",
+      "difficulty": 5,
+      "firstConnection": {
+        "handsOn": "15 min",
+        "wait": "none",
+        "waitDaysMin": 0,
+        "waitDaysMax": 0,
+        "cost": "Spotify Premium for the app owner"
+      },
+      "production": {
+        "handsOn": "1–2 weeks (partner application, business proof, quota questionnaire)",
+        "wait": "Partner application review, then up to 6 weeks of quota review. Effectively never below 250k MAU.",
+        "waitDaysMin": 42,
+        "waitDaysMax": 365,
+        "cost": "Requires a registered business and 250k+ MAU"
+      },
+      "summary": "Works for you plus 4 allowlisted friends or colleagues within minutes. Serving the public needs Extended Quota Mode, which only established organizations with 250k MAU can get. For a small team, treat this as a personal or internal tool only."
+    },
+    {
+      "id": "control-playback",
+      "label": "Control playback (play, pause, queue, skip) and see what's playing",
+      "scopes": [
+        "user-read-playback-state",
+        "user-modify-playback-state",
+        "user-read-currently-playing"
+      ],
+      "tier": "Development Mode (5 allowlisted users) → Extended Quota Mode; Player API requires each user to have Premium",
+      "difficulty": 5,
+      "firstConnection": {
+        "handsOn": "15 min",
+        "wait": "none",
+        "waitDaysMin": 0,
+        "waitDaysMax": 0,
+        "cost": "Spotify Premium for the app owner and for every user whose playback is controlled"
+      },
+      "production": {
+        "handsOn": "1–2 weeks (partner application, business proof, quota questionnaire)",
+        "wait": "Partner application review, then up to 6 weeks of quota review. Effectively never below 250k MAU.",
+        "waitDaysMin": 42,
+        "waitDaysMax": 365,
+        "cost": "Requires a registered business and 250k+ MAU"
+      },
+      "summary": "Same gate as playlists, and Player API calls only work for Premium users. Spotify's Developer Policy also bans voice assistants that control Spotify, so a voice-driven agent is off-limits at any tier."
+    }
+  ],
+  "composio": {
+    "managedAuth": "no",
+    "note": "Composio's docs say it \"does not provide a default OAuth app for Spotify\", so you must create your own app in the Spotify Developer Dashboard from day one. Composio also marks several tools as deprecated for Development Mode apps (Feb 2026 restrictions), and some as needing an Extended Quota app."
+  },
+  "devLimits": [
+    {
+      "text": "Up to 5 authenticated Spotify users can use an app in Development Mode. Each must be added to the app's allowlist (Dashboard → your app → Settings → User Management). Users who aren't allowlisted can log in, but their API calls return 403.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: Quota modes",
+          "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+          "quote": "Up to 5 authenticated Spotify users can use an app that is in development mode."
+        }
+      ],
+      "note": "The limit was 25 users before February 2026. Apps that already had more than 5 users or multiple Client IDs kept them when the rules reached existing apps on March 9, 2026."
+    },
+    {
+      "text": "The app owner must have Spotify Premium for a Development Mode app to work. This applied to new Client IDs from February 11, 2026 and to existing ones from March 9, 2026.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: Quota modes",
+          "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+          "quote": "The app owner must have a Spotify Premium account for apps in development mode to function."
+        },
+        {
+          "title": "Spotify blog: Update on developer access and platform security (Feb 2026)",
+          "url": "https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security"
+        }
+      ]
+    },
+    {
+      "text": "Each developer account can have up to 25 Development Mode Client IDs (raised from 1 on July 23, 2026). All of them share one per-developer quota, and exceeding it returns 429 with `\"reason\": \"QUOTA_EXCEEDED\"`.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify blog: Web API quota updates (July 2026)",
+          "url": "https://developer.spotify.com/blog/2026-07-23-web-api-quota-updates"
+        },
+        {
+          "title": "Spotify: Web API changelog, July 2026",
+          "url": "https://developer.spotify.com/documentation/web-api/references/changes/july-2026"
+        }
+      ]
+    },
+    {
+      "text": "New Development Mode apps get a reduced API. Browse endpoints, artist top tracks, `GET /users/{id}` and batch lookups (e.g. `GET /tracks`) are removed. Search `limit` is capped at 10. Playlist `/tracks` routes become `/items`, and reading items only works for playlists the user owns or collaborates on. `GET /me` no longer returns email, country or product.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: February 2026 Web API Dev Mode changes, migration guide",
+          "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide"
+        }
+      ],
+      "note": "Spotify postponed these endpoint changes for existing Development Mode integrations. Extended Quota Mode apps are not affected."
+    },
+    {
+      "text": "Development Mode is scoped to learning, experimentation and non-commercial personal projects, and Spotify says it should not be relied on as a foundation for a business.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify blog: Update on developer access and platform security (Feb 2026)",
+          "url": "https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security",
+          "quote": "should not be relied on as a foundation for building or scaling a business on Spotify"
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "create",
+      "kind": "create",
+      "title": "Create the app in the Spotify Developer Dashboard",
+      "duration": "15 min hands-on",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "Make sure the Spotify account that will own the app has an active Premium subscription",
+          "who": "you",
+          "detail": "If the owner's Premium lapses, the Development Mode app stops working for everyone.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+            }
+          ]
+        },
+        {
+          "text": "Log in to the Developer Dashboard, accept the Developer Terms, and click Create app",
+          "who": "you",
+          "link": "https://developer.spotify.com/dashboard",
+          "evidence": "inferred"
+        },
+        {
+          "text": "Fill in the app name and description, select Web API, and add redirect URIs",
+          "who": "agent",
+          "detail": "Redirect URIs must use HTTPS. `localhost` is not allowed; for local testing use `http://127.0.0.1:PORT`. These rules have been enforced on new apps since April 9, 2025.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Redirect URIs",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/redirect_uri",
+              "quote": "`localhost` is not allowed as redirect URI."
+            }
+          ]
+        },
+        {
+          "text": "Add Composio's callback as a redirect URI, copying the exact URL shown on your Composio auth-config screen",
+          "who": "agent",
+          "detail": "Composio's docs show two callbacks: the legacy `https://backend.composio.dev/api/v1/auth-apps/add`, and `https://backend.composio.dev/api/v3/toolkits/auth/callback`, which the white-labeling guide recommends. Register the one your auth config's `oauth_redirect_uri` uses, character for character. Both are HTTPS, so Spotify accepts either.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Composio: White-labeling authentication",
+              "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication",
+              "quote": "Register `https://backend.composio.dev/api/v3/toolkits/auth/callback` as the provider's authorized redirect URI."
+            }
+          ]
+        },
+        {
+          "text": "Create a custom Composio auth config for Spotify with the Client ID, Client secret and the scopes for your use case",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Composio: Spotify toolkit",
+              "url": "https://docs.composio.dev/toolkits/spotify",
+              "quote": "Composio does not provide a default OAuth app for Spotify"
+            }
+          ]
+        }
+      ],
+      "exit": "The app appears in the Dashboard in Development Mode, and the Composio auth config uses its Client ID and a matching redirect URI."
+    },
+    {
+      "id": "test",
+      "kind": "test",
+      "title": "Allowlist users and connect",
+      "duration": "10 min hands-on",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "Add yourself and up to 4 others under Settings → User Management (name plus the email of their Spotify account)",
+          "who": "you",
+          "detail": "The email must be the one on the user's Spotify account. Allowlisted users don't appear to need Premium unless you use the Player API, but that comes from a community answer, not Spotify staff.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+            },
+            {
+              "title": "Spotify Community: February 2026 Spotify for Developers update thread",
+              "url": "https://community.spotify.com/t5/Spotify-for-Developers/February-2026-Spotify-for-Developers-update-thread/td-p/7330564"
+            }
+          ]
+        },
+        {
+          "text": "Connect through a Composio connect link and run a test call, e.g. fetch the user's playlists, or search with `limit` of 10 or less",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: February 2026 Web API Dev Mode changes, migration guide",
+              "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide"
+            }
+          ]
+        },
+        {
+          "text": "Check that your agent design complies with the Developer Terms: no training on Spotify content, no ingesting it into an AI model, no voice control",
+          "who": "both",
+          "detail": "An agent can map each tool call against the Terms. A human must decide whether passing playlist or track metadata into an LLM's context is acceptable risk (see open questions).",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify Developer Terms (v10, effective 15 May 2025)",
+              "url": "https://developer.spotify.com/terms"
+            },
+            {
+              "title": "Spotify Developer Policy",
+              "url": "https://developer.spotify.com/policy"
+            }
+          ]
+        }
+      ],
+      "exit": "An allowlisted user connects and the agent's tool calls succeed without 403s."
+    },
+    {
+      "id": "prepare",
+      "kind": "prepare",
+      "title": "Decide: stay in Development Mode, or qualify for Extended Quota",
+      "duration": "1–2 days to decide; months or years to reach 250k MAU",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "If the agent is for you or a small internal team, stay in Development Mode. Five users per Client ID is the ceiling.",
+          "who": "you",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+            }
+          ]
+        },
+        {
+          "text": "If you're a small company planning a public product, reconsider the use case: drop Spotify from the launch scope, or limit it to non-Spotify music sources",
+          "who": "you",
+          "detail": "A 'bring your own Client ID' pattern (each user registers their own Development Mode app and pastes its credentials) is technically possible. Whether it complies with the Terms is unconfirmed, and it conflicts with the 'non-commercial' framing of Development Mode.",
+          "evidence": "inferred"
+        },
+        {
+          "text": "Check the Extended Quota criteria: a legally registered business, an active launched service, at least 250k MAU, availability in key Spotify markets, and commercial viability",
+          "who": "you",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+              "quote": "as of May 15th 2025, Spotify only accepts applications from organizations (not individuals)."
+            }
+          ]
+        },
+        {
+          "text": "Draft the partner application and quota questionnaire answers: use case, data flows, compliance with the Developer Policy, and MAU evidence",
+          "who": "agent",
+          "evidence": "inferred"
+        }
+      ],
+      "exit": "Either a documented decision to stay in Development Mode, or an organization that meets every Extended Quota criterion."
+    },
+    {
+      "id": "review",
+      "kind": "review",
+      "title": "Partner application and quota extension request",
+      "duration": "up to 6 weeks of waiting after partner approval",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "Submit the partner application form from a company email address",
+          "who": "you",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+            }
+          ]
+        },
+        {
+          "text": "After partner approval, open the app → Settings → Quota extension Request, complete the 4-step questionnaire and submit (status shows \"Sent\")",
+          "who": "both",
+          "detail": "An agent can fill in the questionnaire. You review and click submit.",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+            }
+          ]
+        },
+        {
+          "text": "Wait for review and testing",
+          "who": "you",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: Quota modes",
+              "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+              "quote": "This review process can take up to six weeks."
+            }
+          ]
+        }
+      ],
+      "exit": "The app's quota mode shows Extended Quota Mode in the Dashboard."
+    },
+    {
+      "id": "production",
+      "kind": "production",
+      "title": "Extended Quota Mode",
+      "duration": "ongoing",
+      "appliesTo": [],
+      "steps": [
+        {
+          "text": "Remove the user allowlist dependency and switch to the full endpoint set. Extended Quota apps are exempt from the February 2026 Development Mode restrictions.",
+          "who": "agent",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify: February 2026 Web API Dev Mode changes, migration guide",
+              "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide"
+            }
+          ]
+        },
+        {
+          "text": "Keep complying with the Developer Policy: no commercial use beyond the permitted non-streaming uses, and no AI training or ingestion of Spotify content",
+          "who": "you",
+          "evidence": "official",
+          "sources": [
+            {
+              "title": "Spotify Developer Policy",
+              "url": "https://developer.spotify.com/policy"
+            }
+          ]
+        }
+      ],
+      "exit": "Any Spotify user can connect without being allowlisted."
+    }
+  ],
+  "requirements": [
+    {
+      "label": "Spotify Premium on the app owner's account",
+      "who": "you",
+      "appliesTo": []
+    },
+    {
+      "label": "Each user allowlisted by email in User Management (max 5 per Client ID)",
+      "who": "you",
+      "appliesTo": []
+    },
+    {
+      "label": "Spotify Premium for every user whose playback the agent controls",
+      "who": "you",
+      "appliesTo": ["control-playback"],
+      "detail": "Player API endpoints only work for Premium users."
+    },
+    {
+      "label": "HTTPS redirect URI matching Composio's callback exactly (no localhost)",
+      "who": "agent",
+      "appliesTo": []
+    },
+    {
+      "label": "For production: a registered organization, a launched service, 250k+ MAU, presence in key Spotify markets",
+      "who": "you",
+      "appliesTo": []
+    },
+    {
+      "label": "Agent design that doesn't train on or ingest Spotify content into an AI model and isn't a voice assistant",
+      "who": "both",
+      "appliesTo": []
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Spotify's Developer Terms prohibit \"using the Spotify Platform or any Spotify Content to train a machine learning or AI model\" or \"otherwise ingesting Spotify Content into a machine learning or AI model\". 'Spotify Content' is defined broadly as any content, data, information or material made available through the platform.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify Developer Terms (v10, effective 15 May 2025), Section IV.2.a",
+          "url": "https://developer.spotify.com/terms",
+          "quote": "otherwise ingesting Spotify Content into a machine learning or AI model"
+        },
+        {
+          "title": "Spotify Developer Policy, Section III",
+          "url": "https://developer.spotify.com/policy"
+        }
+      ],
+      "note": "Whether putting track or playlist metadata into an LLM prompt at runtime counts as 'ingesting' is not clarified. An LLM agent that reads Spotify data is at real risk under this clause."
+    },
+    {
+      "text": "The Developer Policy bans voice-enabled apps that let users control Spotify with their voice, and any kind of voice assistant with voice-control functionality.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify Developer Policy, Section III item 3",
+          "url": "https://developer.spotify.com/policy",
+          "quote": "Do not create a voice-enabled SDA that enables a user to control Spotify with their voice"
+        }
+      ]
+    },
+    {
+      "text": "Commercial use is not permitted for apps except limited uses for non-streaming apps, such as selling advertising or sponsorships. The Terms also bar passing Spotify data to ad networks or data brokers, even with user consent.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify Developer Policy, Section IV",
+          "url": "https://developer.spotify.com/policy"
+        },
+        {
+          "title": "Spotify Developer Terms",
+          "url": "https://developer.spotify.com/terms"
+        }
+      ]
+    },
+    {
+      "text": "Old tutorials and blog posts say Development Mode allows 25 users. Since February 2026 it is 5 users per Client ID for new apps, and 25 is now the number of Client IDs per developer.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: February 2026 Web API Dev Mode changes, migration guide",
+          "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide"
+        },
+        {
+          "title": "Spotify blog: Web API quota updates (July 2026)",
+          "url": "https://developer.spotify.com/blog/2026-07-23-web-api-quota-updates"
+        }
+      ]
+    },
+    {
+      "text": "Developers call Extended Quota a catch-22: you can't reach 250k MAU while capped at 5 users.",
+      "evidence": "community",
+      "sources": [
+        {
+          "title": "Spotify Community: Updating the Criteria for Web API Extended Access",
+          "url": "https://community.spotify.com/t5/Spotify-for-Developers/Updating-the-Criteria-for-Web-API-Extended-Access/m-p/6967558/highlight/true"
+        }
+      ],
+      "note": "Taken from the research file. Not re-fetched in this pass."
+    },
+    {
+      "text": "Using several Client IDs to get past the 5-user limit doesn't add API capacity, because all Development Mode Client IDs on a developer account share one quota. Spotify has not said whether it is allowed.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify blog: Web API quota updates (July 2026)",
+          "url": "https://developer.spotify.com/blog/2026-07-23-web-api-quota-updates"
+        }
+      ],
+      "note": "The compliance question is unverified."
+    }
+  ],
+  "blockers": [
+    {
+      "symptom": "API calls return 403 \"User not registered in the Developer Dashboard\" even though login succeeded",
+      "cause": "The app is in Development Mode and this Spotify user isn't on the app's allowlist, or the email entered doesn't match their Spotify account.",
+      "fix": "Add the user under Dashboard → app → Settings → User Management using the exact email on their Spotify account page, then have them reconnect. You can have at most 5 users. Remove one to add another.",
+      "escalation": "Spotify for Developers community forum",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: Quota modes",
+          "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+        },
+        {
+          "title": "Spotify Community: \"User not registered in the Developer Dashboard\" error",
+          "url": "https://community.spotify.com/t5/Spotify-for-Developers/quot-User-not-registered-in-the-Developer-Dashboard-quot-error/td-p/5392801"
+        }
+      ]
+    },
+    {
+      "symptom": "Every user suddenly gets errors after it was working",
+      "cause": "The app owner's Premium subscription lapsed. Development Mode apps only work while the owner has Premium.",
+      "fix": "Renew Premium on the owner account. Keep the app under an account whose subscription is reliably paid.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: Quota modes",
+          "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes"
+        }
+      ]
+    },
+    {
+      "symptom": "429 responses with `\"reason\": \"QUOTA_EXCEEDED\"`",
+      "cause": "Development Mode quota is counted per developer account and shared by all your Client IDs.",
+      "fix": "Cache results, batch the agent's calls, and back off. Spreading traffic across more Client IDs won't help.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify blog: Web API quota updates (July 2026)",
+          "url": "https://developer.spotify.com/blog/2026-07-23-web-api-quota-updates"
+        }
+      ]
+    },
+    {
+      "symptom": "Redirect URI is rejected in the Dashboard, or the authorize step fails with an invalid redirect URI",
+      "cause": "A `localhost` or non-HTTPS URI, or a mismatch between the URI Composio sends (v1 vs v3 callback) and the one registered.",
+      "fix": "Register the exact HTTPS callback from your Composio auth config. For local tests use `http://127.0.0.1:PORT`.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: Redirect URIs",
+          "url": "https://developer.spotify.com/documentation/web-api/concepts/redirect_uri"
+        },
+        {
+          "title": "Composio: White-labeling authentication",
+          "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication"
+        }
+      ]
+    },
+    {
+      "symptom": "Tools such as new releases, artist top tracks, batch track lookup or user profile lookup fail, or search with limit 20 or 50 errors",
+      "cause": "Development Mode apps created since February 11, 2026 have a reduced endpoint set, and search `limit` is capped at 10.",
+      "fix": "Use the replacement endpoints (`/me/library`, `/playlists/{id}/items`, `GET /tracks/{id}`) and set `limit` to 10 or less. The removed endpoints need Extended Quota Mode.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: February 2026 Web API Dev Mode changes, migration guide",
+          "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide"
+        },
+        {
+          "title": "Composio: Spotify toolkit",
+          "url": "https://docs.composio.dev/toolkits/spotify"
+        }
+      ]
+    },
+    {
+      "symptom": "Play, pause or queue commands fail for some users",
+      "cause": "Player API endpoints only work for users with Spotify Premium.",
+      "fix": "Check that the user has Premium before offering playback tools. Don't expose them to free-tier users.",
+      "evidence": "official",
+      "sources": [
+        {
+          "title": "Spotify: Start/Resume Playback reference",
+          "url": "https://developer.spotify.com/documentation/web-api/reference/start-a-users-playback",
+          "quote": "This API only works for users who have Spotify Premium."
+        }
+      ]
+    }
+  ],
+  "agentCan": [
+    "Fill in the Dashboard app form and set HTTPS redirect URIs, including the exact Composio callback",
+    "Create the Composio auth config with the right scopes for playlists or playback",
+    "Map each agent tool against Spotify's Developer Terms and Policy (AI ingestion, voice control, commercial use) and flag risks",
+    "Rewrite calls for the February 2026 Development Mode endpoint changes (`/items`, `/me/library`, search limit 10)",
+    "Draft the partner application and the 4-step quota questionnaire answers"
+  ],
+  "youMust": [
+    "Pay for Spotify Premium on the app-owner account",
+    "Collect up to 5 users' Spotify emails and allowlist them",
+    "Decide whether an LLM reading Spotify data is acceptable under the Terms",
+    "For production: own a registered business with 250k+ MAU, apply from a company email and wait up to 6 weeks"
+  ],
+  "openQuestions": [
+    {
+      "question": "Does passing Spotify track, playlist or listening-history data into an LLM's context at runtime (no training) count as 'otherwise ingesting Spotify Content into a machine learning or AI model' under Developer Terms Section IV.2.a?",
+      "why": "The Terms ban ingestion without defining it, and we found no official FAQ or staff statement on runtime LLM use.",
+      "askWho": "Spotify for Developers support (developer.spotify.com/support) or the Spotify for Developers community forum",
+      "emailTemplate": "Hi Spotify for Developers team,\n\nWe're building a personal AI assistant that, at a user's request, reads their playlists and recently played tracks through the Web API and passes the track names and artists to a large language model to suggest and create a new playlist. No Spotify data is stored or used for training. Does this runtime use count as 'otherwise ingesting Spotify Content into a machine learning or AI model' under Section IV.2.a of the Developer Terms? If so, is there any permitted pattern for AI assistants?\n\nClient ID: [id]\nThanks,\n[Name]"
+    },
+    {
+      "question": "Is a 'bring your own Client ID' model allowed, where each end user creates their own Development Mode app and connects it to our agent?",
+      "why": "No official answer was found. Development Mode is described as for non-commercial personal projects, and all of a developer's Client IDs share one quota.",
+      "askWho": "Spotify for Developers support",
+      "emailTemplate": "Hi,\n\nWe'd like our users to connect Spotify to our assistant by creating their own Development Mode app (their own Client ID, their own Premium account) and pasting its credentials into our product. Is this permitted under the Developer Terms and Development Mode rules, given our product is commercial? If not, what is the recommended path for a company below the 250k MAU Extended Quota threshold?\n\nThanks,\n[Name]"
+    }
+  ],
+  "lastChecked": "2026-12-05",
+  "verification": {
+    "origin": "verified",
+    "checkedBy": "Clearance research agents + manual review",
+    "claimsChecked": 14,
+    "claimsSupported": 12,
+    "claimsDowngraded": 2,
+    "tested": [],
+    "corrections": [
+      {
+        "before": "Only the owner needs Premium; test users don't. [Community, staff reply]",
+        "after": "Only the owner needs Premium for Development Mode, per a community answer that is not labelled as Spotify staff. Separately, Player API calls need each controlled user to have Premium.",
+        "why": "The reply in the February 2026 update thread is from a community member not marked as staff. The Start Playback reference says the Player API only works for Premium users."
+      },
+      {
+        "before": "The Premium, 5-user and Client ID rules applied to existing integrations from March 9, 2026.",
+        "after": "The rules applied to existing integrations on March 9, 2026, but apps that already had more than 5 users or multiple Client IDs kept them. The 5-user cap binds new Client IDs. (The old 25-user figure is now the per-developer Client ID cap, raised from 1 on July 23, 2026.)",
+        "why": "Spotify's February 2026 migration guide: 'If you already have multiple Client IDs or more than 5 users, you will retain them.'"
+      }
+    ]
+  }
+}
